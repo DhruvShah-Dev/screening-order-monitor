@@ -6,4 +6,4 @@ PyYAML>=6.0.5
 mcp>=2,<3
 streamlit>=1.40
 plotly>=7.2.0
-pytest>=8.0
+pytest>=9.2.0
