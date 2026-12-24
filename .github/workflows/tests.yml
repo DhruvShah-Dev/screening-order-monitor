@@ -1,0 +1,31 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: raw
+        with:
+          path: data/raw
+          key: public-data-${{ hashFiles('src/screening_monitor/fetch_real.py') }}
+      - name: Download public CMS and CDC data
+        if: steps.raw.outputs.cache-hit != 'true'
+        run: python -m screening_monitor.fetch_real
+        env:
+          PYTHONPATH: src
+      - run: python -m pytest -q

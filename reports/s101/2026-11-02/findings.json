@@ -1,0 +1,755 @@
+{
+ "review_week": "2026-11-02",
+ "summary": "Do not trust T08's 1,302 orders: 570 are late-loaded from earlier weeks, and underlying volume is near normal. T08's previous two weeks were understated too.\n\nTwo changes need commercial attention. PRV-0288 in T07 reached 199 mammogram orders against a usual 59. T02 is sliding across most providers, at 512 orders against about 632.\n\nPRV-0404 (T07) and PRV-0406 (T05) look like genuine new accounts. PRV-0405, PRV-0407 and PRV-0408 do not: each appears to have taken over a same-site colleague's orders, so do not count them as wins or their colleagues as losses.\n\nT07 has no data for the week of 12 October. T05's week of 21 September was loaded twice. Avoid comparisons with either.",
+ "findings": [
+  {
+   "title": "T08's doubled volume is late-loaded backlog, not extra demand",
+   "level": "territory",
+   "territory_ids": [
+    "T08"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "COLO",
+    "FIT",
+    "FOBT",
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F01"
+   ],
+   "what_changed": "T08 shows 1,302 orders against a normal week of about 671. Of these, 570 were placed more than three days before they were reported, mostly in the two previous weeks. The remaining 732 are close to a normal week.",
+   "why_this_label": "The previous two weeks were short (448 and 385), and the late orders fill that gap: the three weeks average 712. All 51 providers active in T08 have late orders, and no order numbers are repeated, so these are delayed orders rather than duplicates or new demand.",
+   "evidence": [
+    {
+     "claim": "T08 shows 1,302 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T08' AND week_start='2026-11-02'",
+     "value": 1302.0,
+     "verified": true
+    },
+    {
+     "claim": "570 of them were placed more than three days before being reported.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T08' AND week_start='2026-11-02' AND julianday(reported_date)-julianday(order_date)>3",
+     "value": 570.0,
+     "verified": true
+    },
+    {
+     "claim": "The late orders come from 51 different providers.",
+     "sql": "SELECT COUNT(DISTINCT provider_id) FROM orders WHERE territory_id='T08' AND week_start='2026-11-02' AND julianday(reported_date)-julianday(order_date)>3",
+     "value": 51.0,
+     "verified": true
+    },
+    {
+     "claim": "The previous week was short at 385 orders.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T08' AND week_start='2026-10-26'",
+     "value": 385.0,
+     "verified": true
+    },
+    {
+     "claim": "The last three weeks average 711.7 orders, close to normal.",
+     "sql": "SELECT ROUND(COUNT(*)/3.0,1) FROM orders WHERE territory_id='T08' AND week_start IN ('2026-10-19','2026-10-26','2026-11-02')",
+     "value": 711.7,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A real surge in demand would show recent order dates and would not match a shortfall in the two weeks before. On-time orders are only slightly above normal.",
+   "next_check": "Restate T08 by order date for the weeks of 12 October to 2 November, and ask the feed owner why orders were held back."
+  },
+  {
+   "title": "PRV-0288 has more than tripled its mammogram orders and drives T07's rise",
+   "level": "provider",
+   "territory_ids": [
+    "T07"
+   ],
+   "provider_ids": [
+    "PRV-0288"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F02",
+    "F11"
+   ],
+   "what_changed": "PRV-0288 placed 199 mammogram orders, up from 157 the week before, 90 the week before that, and a usual level of about 59. This accounts for most of T07's rise to 715. T07 without this provider and the newly onboarded PRV-0404 is flat at 458.",
+   "why_this_label": "The rise built over several weeks, runs through every weekday, has normal order dates and has no repeated order numbers. The rest of T07 did not fall to match it, so the orders do not appear to have been moved from other T07 providers.",
+   "evidence": [
+    {
+     "claim": "PRV-0288 placed 199 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0288' AND week_start='2026-11-02'",
+     "value": 199.0,
+     "verified": true
+    },
+    {
+     "claim": "It placed 157 the week before.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0288' AND week_start='2026-10-26'",
+     "value": 157.0,
+     "verified": true
+    },
+    {
+     "claim": "Its usual level in five normal weeks from mid-August to late September was 59.2 a week.",
+     "sql": "SELECT ROUND(COUNT(*)/5.0,1) FROM orders WHERE provider_id='PRV-0288' AND week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28')",
+     "value": 59.2,
+     "verified": true
+    },
+    {
+     "claim": "The rest of T07, excluding PRV-0288 and PRV-0404, placed 458 orders.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T07' AND week_start='2026-11-02' AND provider_id NOT IN ('PRV-0288','PRV-0404')",
+     "value": 458.0,
+     "verified": true
+    },
+    {
+     "claim": "That matches its usual 458.2 a week.",
+     "sql": "SELECT ROUND(COUNT(*)/5.0,1) FROM orders WHERE territory_id='T07' AND provider_id NOT IN ('PRV-0288','PRV-0404') AND week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28')",
+     "value": 458.2,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "Orders from several clinicians could now be placed under this one ID. No matching fall is visible in T07, but the data cannot show clinicians we never tracked.",
+   "next_check": "Ask the practice whether it added capacity, ran a campaign or began ordering for others. Also recover T07's file for the week of 12 October, which has no orders and no load record."
+  },
+  {
+   "title": "T02 orders are sliding across most providers",
+   "level": "territory",
+   "territory_ids": [
+    "T02"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "MAMMO",
+    "COLO",
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "down",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F03"
+   ],
+   "what_changed": "T02 placed 512 orders against about 632 in normal weeks from mid-August to late September. The last four weeks average 515. The fall is broad: 36 providers are below their usual level and 14 are above.",
+   "why_this_label": "The decline built up over about six weeks and is spread across many providers. T02 files arrived each week in this period with normal order dates. A missing or cut-off file would cause a sudden drop. The same season last year ran at 645 a week, so the time of year does not explain it.",
+   "evidence": [
+    {
+     "claim": "T02 placed 512 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T02' AND week_start='2026-11-02'",
+     "value": 512.0,
+     "verified": true
+    },
+    {
+     "claim": "Its usual level was 631.6 a week.",
+     "sql": "SELECT ROUND(COUNT(*)/5.0,1) FROM orders WHERE territory_id='T02' AND week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28')",
+     "value": 631.6,
+     "verified": true
+    },
+    {
+     "claim": "The last four weeks average 514.75.",
+     "sql": "SELECT COUNT(*)/4.0 FROM orders WHERE territory_id='T02' AND week_start BETWEEN '2026-10-12' AND '2026-11-02'",
+     "value": 514.75,
+     "verified": true
+    },
+    {
+     "claim": "36 providers were below their usual level in the review week.",
+     "sql": "SELECT SUM(n<b) FROM (SELECT provider_id, SUM(week_start='2026-11-02') n, SUM(week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28'))/5.0 b FROM orders WHERE territory_id='T02' GROUP BY provider_id)",
+     "value": 36.0,
+     "verified": true
+    },
+    {
+     "claim": "The same season last year averaged 645 a week.",
+     "sql": "SELECT COUNT(*)/4.0 FROM orders WHERE territory_id='T02' AND week_start BETWEEN '2025-10-13' AND '2025-11-03'",
+     "value": 645.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "Part of the gap is one large provider, PRV-0376, at 22 orders against about 51 after a near-silent week. The feed could also be losing some orders gradually, though nothing in the rows shows this.",
+   "next_check": "Confirm whether T02 has rep coverage, since a field note says the territory is vacant, and call the largest declining practices. Compare one practice's own order count with ours."
+  },
+  {
+   "title": "PRV-0408 in T01 looks like PRV-0037's orders under a new ID",
+   "level": "provider",
+   "territory_ids": [
+    "T01"
+   ],
+   "provider_ids": [
+    "PRV-0408",
+    "PRV-0037"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "mixed",
+   "label": "data_problem",
+   "confidence": "medium",
+   "flag_ids": [
+    "F07",
+    "F18"
+   ],
+   "what_changed": "PRV-0408 appeared in the week of 26 October and placed 25 orders in the review week. PRV-0037, at the same site and in the same specialty, fell to 11 from about 44. Over the last two weeks the pair averaged 49 a week, so the combined volume did not fall.",
+   "why_this_label": "The new ID was created on 23 October, three days before its first week. It started near full volume as PRV-0037 dropped. Orders moved between IDs rather than being gained or lost.",
+   "evidence": [
+    {
+     "claim": "PRV-0408 placed 25 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0408' AND week_start='2026-11-02'",
+     "value": 25.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0037 placed 11.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0037' AND week_start='2026-11-02'",
+     "value": 11.0,
+     "verified": true
+    },
+    {
+     "claim": "Together they averaged 49 a week over the last two weeks.",
+     "sql": "SELECT COUNT(*)/2.0 FROM orders WHERE provider_id IN ('PRV-0037','PRV-0408') AND week_start IN ('2026-10-26','2026-11-02')",
+     "value": 49.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0037 alone usually placed 43.4 a week.",
+     "sql": "SELECT ROUND(COUNT(*)/5.0,1) FROM orders WHERE provider_id='PRV-0037' AND week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28')",
+     "value": 43.4,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A real new colleague may have taken over part of PRV-0037's patients. Site demand would still be unchanged. Only two weeks of data are available.",
+   "next_check": "Check whether both IDs belong to the same clinician. If so, merge them."
+  },
+  {
+   "title": "PRV-0405 in T02 looks like PRV-0299's orders under a new ID",
+   "level": "provider",
+   "territory_ids": [
+    "T02"
+   ],
+   "provider_ids": [
+    "PRV-0405",
+    "PRV-0299"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "mixed",
+   "label": "data_problem",
+   "confidence": "medium",
+   "flag_ids": [
+    "F06"
+   ],
+   "what_changed": "PRV-0405 placed 26 orders in the review week, having first appeared in the week of 5 October. PRV-0299, at the same site and in the same specialty, fell that same week and is now at 3 against about 40. Most of the volume moved to the new ID, though the pair's 29 orders are below the old level.",
+   "why_this_label": "The new ID was created on 2 October, just before PRV-0299 dropped, and it took over most of the orders immediately. A true new account would not coincide with a colleague's collapse. The remaining shortfall is in line with the wider T02 decline.",
+   "evidence": [
+    {
+     "claim": "PRV-0405 placed 26 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0405' AND week_start='2026-11-02'",
+     "value": 26.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0299 placed 3.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0299' AND week_start='2026-11-02'",
+     "value": 3.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0299 usually placed 40.2 a week.",
+     "sql": "SELECT ROUND(COUNT(*)/5.0,1) FROM orders WHERE provider_id='PRV-0299' AND week_start IN ('2026-08-17','2026-08-24','2026-08-31','2026-09-14','2026-09-28')",
+     "value": 40.2,
+     "verified": true
+    },
+    {
+     "claim": "In the week of 5 October the pair placed 46 orders together.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id IN ('PRV-0299','PRV-0405') AND week_start='2026-10-05'",
+     "value": 46.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "PRV-0405 may be a real new colleague who took over most of PRV-0299's patients.",
+   "next_check": "Check whether both IDs belong to the same clinician. If so, merge them and do not report a lost or a new account."
+  },
+  {
+   "title": "PRV-0407 in T08 looks like PRV-0030's orders under a new ID",
+   "level": "provider",
+   "territory_ids": [
+    "T08"
+   ],
+   "provider_ids": [
+    "PRV-0407",
+    "PRV-0030"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "mixed",
+   "label": "data_problem",
+   "confidence": "medium",
+   "flag_ids": [
+    "F09"
+   ],
+   "what_changed": "PRV-0407 first appeared in the week of 5 October, when PRV-0030, at the same site and in the same specialty, fell to 13 orders from 40 the week before. PRV-0407's 40 orders in the review week are inflated by the T08 backlog. By order date, the pair placed 31 orders in the week of 26 October.",
+   "why_this_label": "The new ID was created on 2 October and took over most of PRV-0030's volume straight away. By order date the pair stays near PRV-0030's earlier level, so this is mainly a change of ID.",
+   "evidence": [
+    {
+     "claim": "PRV-0407 shows 40 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0407' AND week_start='2026-11-02'",
+     "value": 40.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0030 placed 40 orders in the week before the new ID appeared.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0030' AND week_start='2026-09-28'",
+     "value": 40.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0030 fell to 13 orders in the week of 5 October.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0030' AND week_start='2026-10-05'",
+     "value": 13.0,
+     "verified": true
+    },
+    {
+     "claim": "By order date, the pair placed 31 orders in the week of 26 October.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id IN ('PRV-0030','PRV-0407') AND order_date BETWEEN '2026-10-26' AND '2026-11-01'",
+     "value": 31.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "PRV-0407 may be a real new colleague who took over most of PRV-0030's patients.",
+   "next_check": "Check whether both IDs belong to the same clinician. If so, merge them, then recount by order date."
+  },
+  {
+   "title": "PRV-0404 is a genuine new account in T07",
+   "level": "provider",
+   "territory_ids": [
+    "T07"
+   ],
+   "provider_ids": [
+    "PRV-0404"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F05"
+   ],
+   "what_changed": "PRV-0404 placed 58 mammogram orders in the review week. It started in the week of 14 September with 49 and has stayed between 43 and 59 in every week we have data for.",
+   "why_this_label": "It is the only provider at its site, so no colleague's orders were moved to it, and the rest of T07 is at its usual level. A field note records a new practice being onboarded on 15 September.",
+   "evidence": [
+    {
+     "claim": "PRV-0404 placed 58 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0404' AND week_start='2026-11-02'",
+     "value": 58.0,
+     "verified": true
+    },
+    {
+     "claim": "It placed 49 in its first week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0404' AND week_start='2026-09-14'",
+     "value": 49.0,
+     "verified": true
+    },
+    {
+     "claim": "It is the only provider registered at its site (1).",
+     "sql": "SELECT COUNT(*) FROM providers WHERE site_id=(SELECT site_id FROM providers WHERE provider_id='PRV-0404')",
+     "value": 1.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "The clinician may have moved from another site under an old ID, but no matching fall was seen in T07.",
+   "next_check": "Confirm the onboarding with the field team and set a baseline of about 50 orders a week."
+  },
+  {
+   "title": "PRV-0406 is a genuine new account in T05",
+   "level": "provider",
+   "territory_ids": [
+    "T05"
+   ],
+   "provider_ids": [
+    "PRV-0406"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F10"
+   ],
+   "what_changed": "PRV-0406 placed 20 mammogram orders in the review week. It started in the week of 5 October with 28 and has placed 20 to 32 a week since.",
+   "why_this_label": "It is the only provider at its site, and no large T05 provider dropped away when it started. A field note records a new practice being onboarded on 7 October.",
+   "evidence": [
+    {
+     "claim": "PRV-0406 placed 20 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0406' AND week_start='2026-11-02'",
+     "value": 20.0,
+     "verified": true
+    },
+    {
+     "claim": "It placed 28 in its first week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0406' AND week_start='2026-10-05'",
+     "value": 28.0,
+     "verified": true
+    },
+    {
+     "claim": "It is the only provider registered at its site (1).",
+     "sql": "SELECT COUNT(*) FROM providers WHERE site_id=(SELECT site_id FROM providers WHERE provider_id='PRV-0406')",
+     "value": 1.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "It could be PRV-0368, a T05 provider of the same specialty who stopped in late July, returning at a new site. The two-month gap and different site make this unlikely.",
+   "next_check": "Confirm the onboarding with the field team, and watch whether the easing from 32 to 20 continues."
+  }
+ ],
+ "flags": [
+  {
+   "level": "territory",
+   "territory": "T08",
+   "provider": null,
+   "test": "ALL",
+   "z": 10.5,
+   "observed": 1302,
+   "expected": 639.9,
+   "pct": 103.5,
+   "pattern": "step",
+   "also": [
+    "COLO",
+    "FIT",
+    "FOBT",
+    "MAMMO"
+   ],
+   "flag_id": "F01",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T07",
+   "provider": null,
+   "test": "ALL",
+   "z": 5.1,
+   "observed": 715,
+   "expected": 538.8,
+   "pct": 32.7,
+   "pattern": "step",
+   "also": [
+    "MAMMO"
+   ],
+   "flag_id": "F02",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T02",
+   "provider": null,
+   "test": "ALL",
+   "z": -5.0,
+   "observed": 512,
+   "expected": 630.5,
+   "pct": -18.8,
+   "pattern": "drift",
+   "also": [],
+   "flag_id": "F03",
+   "direction": "down",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T05",
+   "provider": null,
+   "test": "ALL",
+   "z": -3.3,
+   "observed": 596,
+   "expected": 677.9,
+   "pct": -12.1,
+   "pattern": "drift",
+   "also": [],
+   "flag_id": "F04",
+   "direction": "down",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T07",
+   "provider": "PRV-0404",
+   "test": "ALL",
+   "z": 10.5,
+   "observed": 101,
+   "expected": 19.2,
+   "pct": 426.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F05",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0405",
+   "test": "ALL",
+   "z": 10.3,
+   "observed": 52,
+   "expected": 6.1,
+   "pct": 747.6,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F06",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0408",
+   "test": "ALL",
+   "z": 9.9,
+   "observed": 71,
+   "expected": 0.0,
+   "pct": null,
+   "pattern": "new",
+   "also": [],
+   "flag_id": "F07",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0368",
+   "test": "ALL",
+   "z": -9.5,
+   "observed": 0,
+   "expected": 70.7,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F08",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0407",
+   "test": "ALL",
+   "z": 9.5,
+   "observed": 51,
+   "expected": 7.1,
+   "pct": 618.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F09",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0406",
+   "test": "ALL",
+   "z": 9.2,
+   "observed": 47,
+   "expected": 6.6,
+   "pct": 614.9,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F10",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T07",
+   "provider": "PRV-0288",
+   "test": "ALL",
+   "z": 9.0,
+   "observed": 356,
+   "expected": 122.1,
+   "pct": 191.6,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F11",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0349",
+   "test": "ALL",
+   "z": -8.9,
+   "observed": 0,
+   "expected": 60.0,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F12",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0299",
+   "test": "ALL",
+   "z": -7.7,
+   "observed": 7,
+   "expected": 73.8,
+   "pct": -90.5,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F13",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0362",
+   "test": "ALL",
+   "z": -6.9,
+   "observed": 0,
+   "expected": 32.7,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F14",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0376",
+   "test": "ALL",
+   "z": -6.8,
+   "observed": 23,
+   "expected": 105.8,
+   "pct": -78.3,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F15",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0022",
+   "test": "FOBT/FIT",
+   "z": 6.2,
+   "observed": 18,
+   "expected": 2.3,
+   "pct": null,
+   "pattern": "mix",
+   "also": [
+    "FOBT 13->4",
+    "FIT 2->18"
+   ],
+   "flag_id": "F16",
+   "direction": "mixed",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0030",
+   "test": "ALL",
+   "z": -5.7,
+   "observed": 18,
+   "expected": 72.6,
+   "pct": -75.2,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F17",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0037",
+   "test": "ALL",
+   "z": -5.1,
+   "observed": 27,
+   "expected": 82.8,
+   "pct": -67.4,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F18",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0326",
+   "test": "ALL",
+   "z": -4.8,
+   "observed": 24,
+   "expected": 71.9,
+   "pct": -66.6,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F19",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  }
+ ],
+ "dismissed": [
+  {
+   "flag_id": "F04",
+   "reason": "T05 placed 596 orders against about 655 in normal weeks, and was up from 567 the week before. Most of the gap is two colleagues at one site with no orders this week: PRV-0326 (usually about 39) and PRV-0175 (usually about 10). Both have had single silent weeks before. The week of 21 September was also loaded twice, which can inflate the comparison. Recheck if the site stays silent next week."
+  },
+  {
+   "flag_id": "F15",
+   "reason": "PRV-0376 dropped to 1 order in the week of 26 October, then returned to 22 with orders on all five weekdays. It had a similar near-empty week in June (2 orders) and recovered fully the week after. This looks like a short absence. Recheck if it stays well below its usual 51 or so."
+  },
+  {
+   "flag_id": "F19",
+   "reason": "PRV-0326 placed 24 orders in the week of 26 October and none in the review week. It has had single silent weeks before (November 2024 and May 2026) and came back after each. One silent week is within its own history. Colleague PRV-0175 at the same site was also silent, which could be a short office closure. Escalate if there are still no orders next week."
+  }
+ ],
+ "open_problems": [],
+ "run": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "turns": 33,
+  "seconds": 150,
+  "tools": [
+   "mcp__screening__get_schema",
+   "mcp__screening__run_sql",
+   "mcp__screening__scan_week",
+   "mcp__screening__submit_findings"
+  ],
+  "seed": 101
+ }
+}

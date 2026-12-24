@@ -1,0 +1,395 @@
+{
+ "review_week": "2026-07-20",
+ "summary": "Do not trust the T04 and T06 totals this week: neither reflects a real change in ordering. T04's 788 includes 253 late-loaded orders; without them it is 535, about normal. T04's previous two weeks are understated. T06's 382 is missing all Thursday and Friday orders, normally about 191. In T03, PRV-0038's orders were loaded twice, so its 20 should be 10; the previous week is also doubled. Two changes look real. PRV-0362 in T01 has stopped ordering after a reported closure, losing about 35 mammograms a week. New practice PRV-0402 in T02 placed 40 mammograms. Check that these two are not the same provider under a new ID. T07's rise looks like normal variation.",
+ "findings": [
+  {
+   "title": "T04's jump is late-loaded orders from the previous two weeks, not growth",
+   "level": "territory",
+   "territory_ids": [
+    "T04"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "MAMMO",
+    "FIT",
+    "COLO",
+    "FOBT"
+   ],
+   "direction": "up",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F01"
+   ],
+   "what_changed": "T04 shows 788 orders against about 570 expected. Of these, 253 were placed more than 3 days before they were reported, some as early as 4 July. Without them the week is 535, which is close to normal. The two previous weeks were low (410 and 416) because these orders were missing from them.",
+   "why_this_label": "The late orders are spread over 45 providers and every weekday, and the previous three weeks had no such late orders. Counted by the date the order was placed, 6-17 July has 994 orders against 966 for 22 June-3 July, so ordering was steady and only the loading was late. The load log also mentions a backlog, which agrees with the rows.",
+   "evidence": [
+    {
+     "claim": "T04 has 788 orders recorded in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-07-20'",
+     "value": 788.0,
+     "verified": true
+    },
+    {
+     "claim": "253 of them were placed more than 3 days before the reported date.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-07-20' AND julianday(reported_date)-julianday(order_date)>3",
+     "value": 253.0,
+     "verified": true
+    },
+    {
+     "claim": "535 orders remain when the late ones are removed.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-07-20' AND julianday(reported_date)-julianday(order_date)<=3",
+     "value": 535.0,
+     "verified": true
+    },
+    {
+     "claim": "The previous three weeks contained 0 orders that late.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start BETWEEN '2026-06-29' AND '2026-07-13' AND julianday(reported_date)-julianday(order_date)>3",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "Orders placed 6-17 July now total 994.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND order_date BETWEEN '2026-07-06' AND '2026-07-17'",
+     "value": 994.0,
+     "verified": true
+    },
+    {
+     "claim": "Orders placed 22 June-3 July total 966, almost the same.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND order_date BETWEEN '2026-06-22' AND '2026-07-03'",
+     "value": 966.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A real surge in demand. This does not fit: orders placed in the review period are at a normal level, and the extra ones fill the gap in the two earlier weeks.",
+   "next_check": "Move the 253 late orders to the weeks they belong to, restate the last three weeks, and ask the T04 feed owner why they were held back."
+  },
+  {
+   "title": "T06's drop is a file with no Thursday or Friday orders",
+   "level": "territory",
+   "territory_ids": [
+    "T06"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "MAMMO",
+    "FIT",
+    "COLO",
+    "FOBT"
+   ],
+   "direction": "down",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F02"
+   ],
+   "what_changed": "T06 shows 382 orders against about 561 expected. There are no orders reported on Thursday or Friday, when T06 normally has about 191 in total. Monday to Wednesday was healthy at 382, against an average of about 340.",
+   "why_this_label": "Every provider in the territory stops after Wednesday, while the other territories have normal Thursday and Friday volume. None of the missing orders appear under another territory. A real slowdown would not cut all providers to zero on the same two days. The load log says OK, but the file is incomplete.",
+   "evidence": [
+    {
+     "claim": "T06 has 382 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T06' AND week_start='2026-07-20'",
+     "value": 382.0,
+     "verified": true
+    },
+    {
+     "claim": "0 T06 orders were reported on Thursday or Friday.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T06' AND week_start='2026-07-20' AND strftime('%w',reported_date) IN ('4','5')",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "T06 averaged 190.625 Thursday and Friday orders over the previous 8 weeks.",
+     "sql": "SELECT COUNT(*)/8.0 FROM orders WHERE territory_id='T06' AND week_start BETWEEN '2026-05-25' AND '2026-07-13' AND strftime('%w',reported_date) IN ('4','5')",
+     "value": 190.625,
+     "verified": true
+    },
+    {
+     "claim": "T06 averaged 340.125 Monday to Wednesday orders over the previous 8 weeks.",
+     "sql": "SELECT COUNT(*)/8.0 FROM orders WHERE territory_id='T06' AND week_start BETWEEN '2026-05-25' AND '2026-07-13' AND strftime('%w',reported_date) IN ('1','2','3')",
+     "value": 340.125,
+     "verified": true
+    },
+    {
+     "claim": "All other territories together had 1567 Thursday and Friday orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id<>'T06' AND week_start='2026-07-20' AND strftime('%w',reported_date) IN ('4','5')",
+     "value": 1567.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A territory-wide closure on Thursday and Friday. This is very unlikely across seven states, and nothing in the field notes suggests it.",
+   "next_check": "Ask the T06 feed owner to resend the full file, including 23 and 24 July, then rerun the week."
+  },
+  {
+   "title": "PRV-0362 in T01 has stopped ordering, apparently because the practice closed",
+   "level": "provider",
+   "territory_ids": [
+    "T01"
+   ],
+   "provider_ids": [
+    "PRV-0362"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "down",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F05"
+   ],
+   "what_changed": "PRV-0362, a mammogram-only radiology provider, placed no orders in the last two weeks, against about 71 expected. Its last order was placed on or before 10 July.",
+   "why_this_label": "The provider had orders in every week from June 2024 until it stopped, so this is not a usual absence. The rest of T01 loaded normally, with 526 orders in total. A 15 July field note says the provider retired or the practice closed. Colleagues at the same site have not started ordering mammograms.",
+   "evidence": [
+    {
+     "claim": "PRV-0362 has 0 orders in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0362' AND week_start>='2026-07-13'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "It had 29 orders in its last active week, starting 6 July.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0362' AND week_start='2026-07-06'",
+     "value": 29.0,
+     "verified": true
+    },
+    {
+     "claim": "It had orders in 109 separate weeks before stopping.",
+     "sql": "SELECT COUNT(DISTINCT week_start) FROM orders WHERE provider_id='PRV-0362'",
+     "value": 109.0,
+     "verified": true
+    },
+    {
+     "claim": "T01 as a whole recorded 526 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T01' AND week_start='2026-07-20'",
+     "value": 526.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "The same provider may now be recorded as PRV-0402 in T02, which is also mammogram-only, has similar volume and started as this one stopped. The different state and site, and separate field notes for each, point to two unrelated events, but the rows alone cannot rule it out.",
+   "next_check": "Confirm the closure with the T01 rep, ask where its patients are being sent, and compare the real-world identities of PRV-0362 and PRV-0402."
+  },
+  {
+   "title": "New practice PRV-0402 in T02 is ordering about 34 mammograms a week",
+   "level": "provider",
+   "territory_ids": [
+    "T02"
+   ],
+   "provider_ids": [
+    "PRV-0402"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F04"
+   ],
+   "what_changed": "PRV-0402, a New Jersey radiology practice, placed its first orders in the week of 13 July: 28 that week and 40 in the review week, all mammograms.",
+   "why_this_label": "The provider record was created on 10 July and a 15 July field note says a new practice was onboarded. It is at its own site, and T02's file loaded normally. No existing T02 provider went silent at the same time.",
+   "evidence": [
+    {
+     "claim": "PRV-0402 placed 40 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0402' AND week_start='2026-07-20'",
+     "value": 40.0,
+     "verified": true
+    },
+    {
+     "claim": "It placed 28 orders in its first week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0402' AND week_start='2026-07-13'",
+     "value": 28.0,
+     "verified": true
+    },
+    {
+     "claim": "It had 0 orders before 13 July.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0402' AND week_start<'2026-07-13'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "Only 1 provider is registered at its site, so it did not take over from a colleague there.",
+     "sql": "SELECT COUNT(*) FROM providers WHERE site_id=(SELECT site_id FROM providers WHERE provider_id='PRV-0402')",
+     "value": 1.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "It could be PRV-0362 from T01 under a new ID, since the timing, test type and volume are similar. The state and site differ, and the field notes describe two separate events.",
+   "next_check": "Verify the practice's identity with the T02 rep and confirm it is not PRV-0362 relocated, before counting it as new business."
+  },
+  {
+   "title": "PRV-0038's stool-test orders in T03 were loaded twice in each of the last two weeks",
+   "level": "provider",
+   "territory_ids": [
+    "T03"
+   ],
+   "provider_ids": [
+    "PRV-0038"
+   ],
+   "test_types": [
+    "FOBT"
+   ],
+   "direction": "up",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [],
+   "what_changed": "T03 received a second small file in each of the last two weeks, holding only PRV-0038's orders. The provider shows 20 orders in the review week when the true count is 10, and 18 the week before when it is 9. The scan did not flag this.",
+   "why_this_label": "Each second file repeats the provider's orders from the main file, with the same test, order dates and reported dates, but with new source numbers. A check on source numbers alone would therefore miss it. Two sets of real orders would not match date for date two weeks running.",
+   "evidence": [
+    {
+     "claim": "PRV-0038 shows 20 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0038' AND week_start='2026-07-20'",
+     "value": 20.0,
+     "verified": true
+    },
+    {
+     "claim": "10 of them came from the second file.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE load_file='T03_20260720_2'",
+     "value": 10.0,
+     "verified": true
+    },
+    {
+     "claim": "All 10 match an order in the main file on provider, test, order date and reported date.",
+     "sql": "SELECT COUNT(*) FROM orders a WHERE a.load_file='T03_20260720_2' AND EXISTS (SELECT 1 FROM orders b WHERE b.load_file='T03_20260720_1' AND b.provider_id=a.provider_id AND b.test_type=a.test_type AND b.order_date=a.order_date AND b.reported_date=a.reported_date)",
+     "value": 10.0,
+     "verified": true
+    },
+    {
+     "claim": "All 9 orders in the previous week's second file also match the main file.",
+     "sql": "SELECT COUNT(*) FROM orders a WHERE a.load_file='T03_20260713_2' AND EXISTS (SELECT 1 FROM orders b WHERE b.load_file='T03_20260713_1' AND b.provider_id=a.provider_id AND b.test_type=a.test_type AND b.order_date=a.order_date AND b.reported_date=a.reported_date)",
+     "value": 9.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A genuine doubling of orders by this provider. This does not fit, because the second set copies the first set's dates in both weeks.",
+   "next_check": "Remove the 19 repeated rows and ask the T03 feed owner why a second file is being sent. Add a duplicate check that does not rely on source numbers."
+  }
+ ],
+ "flags": [
+  {
+   "level": "territory",
+   "territory": "T04",
+   "provider": null,
+   "test": "ALL",
+   "z": 7.0,
+   "observed": 788,
+   "expected": 569.9,
+   "pct": 38.3,
+   "pattern": "step",
+   "also": [
+    "COLO",
+    "FIT",
+    "MAMMO"
+   ],
+   "flag_id": "F01",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T06",
+   "provider": null,
+   "test": "ALL",
+   "z": -5.3,
+   "observed": 382,
+   "expected": 561.1,
+   "pct": -31.9,
+   "pattern": "step",
+   "also": [
+    "FOBT",
+    "MAMMO"
+   ],
+   "flag_id": "F02",
+   "direction": "down",
+   "window": "this week",
+   "status": "new",
+   "check": "empty_weekdays: Thu, Fri"
+  },
+  {
+   "level": "territory",
+   "territory": "T07",
+   "provider": null,
+   "test": "ALL",
+   "z": 3.2,
+   "observed": 555,
+   "expected": 483.4,
+   "pct": 14.8,
+   "pattern": "drift",
+   "also": [],
+   "flag_id": "F03",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0402",
+   "test": "ALL",
+   "z": 9.9,
+   "observed": 68,
+   "expected": 0.0,
+   "pct": null,
+   "pattern": "new",
+   "also": [],
+   "flag_id": "F04",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0362",
+   "test": "ALL",
+   "z": -9.5,
+   "observed": 0,
+   "expected": 70.6,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F05",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T06",
+   "provider": "PRV-0401",
+   "test": "ALL",
+   "z": 5.2,
+   "observed": 21,
+   "expected": 4.5,
+   "pct": 362.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F06",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  }
+ ],
+ "dismissed": [
+  {
+   "flag_id": "F03",
+   "reason": "Looks like ordinary variation. T07's 555 orders are within its recent weekly range of 436 to 599, and below the 599 two weeks earlier. The rise is uneven: PRV-0288 alone went from an average of 48 to 76, while many providers were flat or down. Order dates, weekdays and the single file look normal. Worth another look if next week is also high."
+  }
+ ],
+ "open_problems": [],
+ "run": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "turns": 33,
+  "seconds": 110,
+  "tools": [
+   "mcp__screening__get_schema",
+   "mcp__screening__run_sql",
+   "mcp__screening__scan_week",
+   "mcp__screening__submit_findings"
+  ],
+  "seed": 101
+ }
+}

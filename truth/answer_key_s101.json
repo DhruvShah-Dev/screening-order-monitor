@@ -1,0 +1,789 @@
+{
+ "seed": 101,
+ "review_weeks": {
+  "2026-06-08": 104,
+  "2026-06-29": 107,
+  "2026-07-20": 110,
+  "2026-08-10": 113,
+  "2026-08-31": 116,
+  "2026-09-21": 119,
+  "2026-10-12": 122,
+  "2026-11-02": 125,
+  "2026-11-23": 128,
+  "2026-12-14": 131
+ },
+ "anomalies": [
+  {
+   "anomaly_id": "A01",
+   "week": 104,
+   "kind": "territory_remap",
+   "label": "data_problem",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T07",
+    "T05"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "mixed",
+   "start": 103,
+   "end": 132,
+   "has_trace": false,
+   "moved": [
+    "PRV-0143",
+    "PRV-0108",
+    "PRV-0099",
+    "PRV-0110",
+    "PRV-0162",
+    "PRV-0115",
+    "PRV-0359",
+    "PRV-0053",
+    "PRV-0180"
+   ]
+  },
+  {
+   "anomaly_id": "A02",
+   "week": 104,
+   "kind": "duplicate_territory",
+   "label": "data_problem",
+   "size": "large",
+   "level": "territory",
+   "territories": [
+    "T01"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "up",
+   "start": 104,
+   "end": 104,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A03",
+   "week": 104,
+   "kind": "new_provider",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T06"
+   ],
+   "providers": [
+    "PRV-0401"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 103,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A04",
+   "week": 104,
+   "kind": "mix_shift",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T08"
+   ],
+   "providers": [
+    "PRV-0051"
+   ],
+   "tests": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "mixed",
+   "start": 103,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A05",
+   "week": 104,
+   "kind": "duplicate_provider",
+   "label": "data_problem",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T03"
+   ],
+   "providers": [
+    "PRV-0380"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 103,
+   "end": 104,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A06",
+   "week": 110,
+   "kind": "partial_feed",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "territory",
+   "territories": [
+    "T06"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 110,
+   "end": 110,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A07",
+   "week": 110,
+   "kind": "late_orders",
+   "label": "data_problem",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T04"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "up",
+   "start": 108,
+   "end": 110,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A08",
+   "week": 110,
+   "kind": "duplicate_provider",
+   "label": "data_problem",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T03"
+   ],
+   "providers": [
+    "PRV-0038"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 109,
+   "end": 110,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A09",
+   "week": 110,
+   "kind": "new_provider",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T02"
+   ],
+   "providers": [
+    "PRV-0402"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 109,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A10",
+   "week": 110,
+   "kind": "provider_stop",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T01"
+   ],
+   "providers": [
+    "PRV-0362"
+   ],
+   "tests": [],
+   "direction": "down",
+   "start": 109,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A11",
+   "week": 113,
+   "kind": "campaign_surge",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "territory",
+   "territories": [
+    "T08"
+   ],
+   "providers": [],
+   "tests": [
+    "COLO"
+   ],
+   "direction": "up",
+   "start": 113,
+   "end": 115,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A12",
+   "week": 113,
+   "kind": "missing_feed",
+   "label": "data_problem",
+   "size": "large",
+   "level": "territory",
+   "territories": [
+    "T02"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 113,
+   "end": 113,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A13",
+   "week": 113,
+   "kind": "provider_stop",
+   "label": "business_signal",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T05"
+   ],
+   "providers": [
+    "PRV-0368"
+   ],
+   "tests": [],
+   "direction": "down",
+   "start": 112,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A14",
+   "week": 113,
+   "kind": "provider_stop",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T01"
+   ],
+   "providers": [
+    "PRV-0349"
+   ],
+   "tests": [],
+   "direction": "down",
+   "start": 112,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A15",
+   "week": 113,
+   "kind": "duplicate_provider",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T07"
+   ],
+   "providers": [
+    "PRV-0393"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 112,
+   "end": 113,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A16",
+   "week": 119,
+   "kind": "duplicate_territory",
+   "label": "data_problem",
+   "size": "large",
+   "level": "territory",
+   "territories": [
+    "T05"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "up",
+   "start": 119,
+   "end": 119,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A17",
+   "week": 119,
+   "kind": "partial_feed",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "territory",
+   "territories": [
+    "T03"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 119,
+   "end": 119,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A18",
+   "week": 119,
+   "kind": "mix_shift",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T08"
+   ],
+   "providers": [
+    "PRV-0022"
+   ],
+   "tests": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "mixed",
+   "start": 118,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A19",
+   "week": 119,
+   "kind": "provider_split",
+   "label": "data_problem",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T06"
+   ],
+   "providers": [
+    "PRV-0006",
+    "PRV-0403"
+   ],
+   "tests": [],
+   "direction": "mixed",
+   "start": 118,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A20",
+   "week": 119,
+   "kind": "new_provider",
+   "label": "business_signal",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T07"
+   ],
+   "providers": [
+    "PRV-0404"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 118,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A21",
+   "week": 122,
+   "kind": "missing_feed",
+   "label": "data_problem",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T07"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 122,
+   "end": 122,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A22",
+   "week": 122,
+   "kind": "territory_remap",
+   "label": "data_problem",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T01",
+    "T04"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "mixed",
+   "start": 121,
+   "end": 132,
+   "has_trace": true,
+   "moved": [
+    "PRV-0045",
+    "PRV-0374",
+    "PRV-0241",
+    "PRV-0164",
+    "PRV-0087",
+    "PRV-0305",
+    "PRV-0259",
+    "PRV-0064",
+    "PRV-0005"
+   ]
+  },
+  {
+   "anomaly_id": "A23",
+   "week": 122,
+   "kind": "provider_split",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T02"
+   ],
+   "providers": [
+    "PRV-0299",
+    "PRV-0405"
+   ],
+   "tests": [],
+   "direction": "mixed",
+   "start": 121,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A24",
+   "week": 122,
+   "kind": "new_provider",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T05"
+   ],
+   "providers": [
+    "PRV-0406"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 121,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A25",
+   "week": 122,
+   "kind": "provider_split",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T08"
+   ],
+   "providers": [
+    "PRV-0030",
+    "PRV-0407"
+   ],
+   "tests": [],
+   "direction": "mixed",
+   "start": 121,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A26",
+   "week": 125,
+   "kind": "late_orders",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "territory",
+   "territories": [
+    "T08"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "up",
+   "start": 123,
+   "end": 125,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A27",
+   "week": 125,
+   "kind": "territory_decline",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "territory",
+   "territories": [
+    "T02"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 116,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A28",
+   "week": 125,
+   "kind": "provider_surge",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T05"
+   ],
+   "providers": [
+    "PRV-0347"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 124,
+   "end": 128,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A29",
+   "week": 125,
+   "kind": "provider_split",
+   "label": "data_problem",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T01"
+   ],
+   "providers": [
+    "PRV-0037",
+    "PRV-0408"
+   ],
+   "tests": [],
+   "direction": "mixed",
+   "start": 124,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A30",
+   "week": 125,
+   "kind": "provider_surge",
+   "label": "business_signal",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T07"
+   ],
+   "providers": [
+    "PRV-0288"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 124,
+   "end": 128,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A31",
+   "week": 128,
+   "kind": "territory_decline",
+   "label": "business_signal",
+   "size": "large",
+   "level": "territory",
+   "territories": [
+    "T05"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 119,
+   "end": 132,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A32",
+   "week": 128,
+   "kind": "campaign_surge",
+   "label": "business_signal",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T06"
+   ],
+   "providers": [],
+   "tests": [
+    "FOBT"
+   ],
+   "direction": "up",
+   "start": 128,
+   "end": 130,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A33",
+   "week": 128,
+   "kind": "provider_surge",
+   "label": "business_signal",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T07"
+   ],
+   "providers": [
+    "PRV-0153"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 127,
+   "end": 131,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A34",
+   "week": 128,
+   "kind": "provider_surge",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T04"
+   ],
+   "providers": [
+    "PRV-0399"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 127,
+   "end": 131,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A35",
+   "week": 128,
+   "kind": "mix_shift",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T08"
+   ],
+   "providers": [
+    "PRV-0354"
+   ],
+   "tests": [
+    "FIT",
+    "FOBT"
+   ],
+   "direction": "mixed",
+   "start": 127,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A36",
+   "week": 131,
+   "kind": "territory_drop",
+   "label": "business_signal",
+   "size": "small",
+   "level": "territory",
+   "territories": [
+    "T03"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 131,
+   "end": 136,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A37",
+   "week": 131,
+   "kind": "territory_drop",
+   "label": "business_signal",
+   "size": "large",
+   "level": "territory",
+   "territories": [
+    "T04"
+   ],
+   "providers": [],
+   "tests": [],
+   "direction": "down",
+   "start": 131,
+   "end": 136,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A38",
+   "week": 131,
+   "kind": "duplicate_provider",
+   "label": "data_problem",
+   "size": "large",
+   "level": "provider",
+   "territories": [
+    "T05"
+   ],
+   "providers": [
+    "PRV-0271"
+   ],
+   "tests": [],
+   "direction": "up",
+   "start": 130,
+   "end": 131,
+   "has_trace": true
+  },
+  {
+   "anomaly_id": "A39",
+   "week": 131,
+   "kind": "mix_shift",
+   "label": "business_signal",
+   "size": "medium",
+   "level": "provider",
+   "territories": [
+    "T06"
+   ],
+   "providers": [
+    "PRV-0237"
+   ],
+   "tests": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "mixed",
+   "start": 130,
+   "end": 132,
+   "has_trace": false
+  },
+  {
+   "anomaly_id": "A40",
+   "week": 131,
+   "kind": "provider_stop",
+   "label": "business_signal",
+   "size": "small",
+   "level": "provider",
+   "territories": [
+    "T02"
+   ],
+   "providers": [
+    "PRV-0287"
+   ],
+   "tests": [],
+   "direction": "down",
+   "start": 130,
+   "end": 132,
+   "has_trace": false
+  }
+ ]
+}

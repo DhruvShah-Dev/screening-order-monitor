@@ -1,0 +1,194 @@
+{
+ "review_week": "2026-06-29",
+ "summary": "Do not trust the Great Lakes (T05) and Southwest & Mountain (T07) totals this week. Nine Southwest providers have been counted in Great Lakes since June 1 with no recorded territory change. By original assignment, Southwest had 519 orders, not 436, and Great Lakes 563, not 646.\n\nOne flagged change is real: a new Central Plains practice (PRV-0401) placed 8 orders and has ordered every week since June 1.\n\nTwo flags look like normal variation: low Mid-South FOBT (57 orders, worth rechecking next week) and a Pacific radiologist back after a near-empty week.\n\nAvoid comparing with New England & NY for the week of June 8: its file was loaded twice, showing 990 orders instead of 495.",
+ "findings": [
+  {
+   "title": "New gastroenterology practice in Central Plains is adding orders",
+   "level": "provider",
+   "territory_ids": [
+    "T06"
+   ],
+   "provider_ids": [
+    "PRV-0401"
+   ],
+   "test_types": [
+    "COLO",
+    "FIT"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "high",
+   "flag_ids": [
+    "F02"
+   ],
+   "what_changed": "PRV-0401 placed its first orders in the week of June 1 and has ordered every week since. It placed 8 orders in the review week, 7 of them colonoscopies, compared with none before June.",
+   "why_this_label": "The provider record was created on May 29 and a field note dated June 1 says the practice was onboarded. Every order has its own source number and normal dates. All 50 providers active in the territory before June are still ordering, so this is not an existing provider appearing under a new ID.",
+   "evidence": [
+    {
+     "claim": "PRV-0401 placed 8 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0401' AND week_start='2026-06-29'",
+     "value": 8.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0401 had 0 orders before June 1.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0401' AND week_start<'2026-06-01'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0401 has 44 orders since June 1, each with a different source number.",
+     "sql": "SELECT COUNT(DISTINCT source_order_no) FROM orders WHERE provider_id='PRV-0401'",
+     "value": 44.0,
+     "verified": true
+    },
+    {
+     "claim": "All 50 other Central Plains providers active in April and May have ordered since June 1.",
+     "sql": "SELECT COUNT(DISTINCT provider_id) FROM orders WHERE week_start>='2026-06-01' AND provider_id IN (SELECT o.provider_id FROM orders o JOIN providers p USING(provider_id) WHERE p.territory_id='T06' AND o.week_start BETWEEN '2026-04-06' AND '2026-05-25')",
+     "value": 50.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "An existing provider's orders could have been re-recorded under a new ID, but no provider in the territory stopped when this one started. Some patients may have moved from nearby practices, so not all of the volume is necessarily new to the territory.",
+   "next_check": "Ask the Central Plains rep what steady weekly volume to expect, and whether patients came from other practices."
+  },
+  {
+   "title": "Nine Southwest & Mountain providers are still being counted in Great Lakes",
+   "level": "territory",
+   "territory_ids": [
+    "T05",
+    "T07"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "ALL"
+   ],
+   "direction": "mixed",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [],
+   "what_changed": "This is not new this week. It began in the week of June 1 and still distorts this week's totals; the scan did not list it. Nine providers assigned to T07 had 83 orders counted in T05. By original assignment, T07 would show 519 orders instead of 436, and T05 would show 563 instead of 646.",
+   "why_this_label": "All nine switched territory at the same time and kept ordering at about their usual level or slightly above. They are in TX, AZ, NM and OK, which are not Great Lakes states, and no territory change is recorded. The orders are real, but the territory on them does not fit.",
+   "evidence": [
+    {
+     "claim": "83 review-week orders from T07-assigned providers were counted in T05.",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN providers p USING(provider_id) WHERE p.territory_id='T07' AND o.territory_id='T05' AND o.week_start='2026-06-29'",
+     "value": 83.0,
+     "verified": true
+    },
+    {
+     "claim": "9 T07-assigned providers were counted in T05 in the review week.",
+     "sql": "SELECT COUNT(DISTINCT o.provider_id) FROM orders o JOIN providers p USING(provider_id) WHERE p.territory_id='T07' AND o.territory_id='T05' AND o.week_start='2026-06-29'",
+     "value": 9.0,
+     "verified": true
+    },
+    {
+     "claim": "T07 shows 436 orders in the review week as loaded.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T07' AND week_start='2026-06-29'",
+     "value": 436.0,
+     "verified": true
+    },
+    {
+     "claim": "T07 would show 519 orders by original provider assignment.",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN providers p USING(provider_id) WHERE p.territory_id='T07' AND o.week_start='2026-06-29'",
+     "value": 519.0,
+     "verified": true
+    },
+    {
+     "claim": "T05 shows 646 orders in the review week as loaded.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T05' AND week_start='2026-06-29'",
+     "value": 646.0,
+     "verified": true
+    },
+    {
+     "claim": "T05 would show 563 orders by original provider assignment.",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN providers p USING(provider_id) WHERE p.territory_id='T05' AND o.week_start='2026-06-29'",
+     "value": 563.0,
+     "verified": true
+    },
+    {
+     "claim": "The territory change table has 0 entries.",
+     "sql": "SELECT COUNT(*) FROM territory_history",
+     "value": 0.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "This could be a deliberate realignment that nobody recorded. The orders would then be in the intended territory, but comparisons with weeks before June would still mislead because ordering itself did not move.",
+   "next_check": "Ask sales operations whether these nine providers were meant to move on June 1. If so, record the change and restate history; if not, correct the territory on their orders since June 1."
+  }
+ ],
+ "flags": [
+  {
+   "level": "territory",
+   "territory": "T04",
+   "provider": null,
+   "test": "FOBT",
+   "z": -3.3,
+   "observed": 57,
+   "expected": 82.5,
+   "pct": -30.9,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F01",
+   "direction": "down",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T06",
+   "provider": "PRV-0401",
+   "test": "ALL",
+   "z": 6.6,
+   "observed": 18,
+   "expected": 1.9,
+   "pct": 827.8,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F02",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0318",
+   "test": "ALL",
+   "z": -5.0,
+   "observed": 38,
+   "expected": 105.0,
+   "pct": -63.8,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F03",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  }
+ ],
+ "dismissed": [
+  {
+   "flag_id": "F01",
+   "reason": "Mid-South FOBT orders fell to 57 from 99 the week before, but this looks like a low week. Most of the drop comes from the two largest FOBT providers, PRV-0016 (12 orders) and PRV-0217 (13), and both have had weeks this low before (6 and 14 earlier weeks). The territory total was 57 or lower in 6 of the previous 107 weeks. Total Mid-South orders were unchanged at 514, FIT did not rise enough to suggest a switch, the single file loaded normally and no source numbers repeat. A real decline cannot be ruled out from one week, so check again if next week is also low."
+  },
+  {
+   "flag_id": "F03",
+   "reason": "PRV-0318 had one near-empty week (1 order, week of June 22) and was back to 37 orders in the review week, close to its April-May average of about 35. It has had 14 earlier weeks with 8 or fewer orders, including two in a row in April, so this fits its usual pattern of short absences. The two colleagues at its site showed no matching rise."
+  }
+ ],
+ "open_problems": [],
+ "run": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "turns": 32,
+  "seconds": 101,
+  "tools": [
+   "mcp__screening__get_schema",
+   "mcp__screening__run_sql",
+   "mcp__screening__scan_week",
+   "mcp__screening__submit_findings"
+  ],
+  "seed": 101
+ }
+}

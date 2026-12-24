@@ -1,0 +1,404 @@
+{
+ "review_week": "2026-09-21",
+ "summary": "Do not use the T05 or T03 totals this week. T05 shows 1,468 orders because the same file was loaded twice; the true figure is 734, slightly above normal. T03 shows 315 because Thursday and Friday are missing; Monday to Wednesday was normal. Any all-territory total is also wrong until both are fixed.\n\nTwo changes look real. A new T07 mammography practice (PRV-0404) placed 59 orders in its second week and explains most of T07's rise. In T08, PRV-0022 is moving from FOBT to FIT, though numbers are small.\n\nT01 was low at 447, mainly because three mammography providers had a very quiet week on top of losses already reported. Check next week that they return.",
+ "findings": [
+  {
+   "title": "T05 orders were loaded twice, so the week is overstated by half",
+   "level": "territory",
+   "territory_ids": [
+    "T05"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "ALL"
+   ],
+   "direction": "up",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F01"
+   ],
+   "what_changed": "T05 shows 1,468 orders against an average of about 653 over the previous eight weeks. Two files of 734 orders each were loaded for the week. Counting one file only gives 734, which is a little above average.",
+   "why_this_label": "The second file repeats the first exactly: every combination of provider, test, order date and reported date appears the same number of times in both. The copies carry different source numbers, so a check on source number alone would miss them. Real growth would not produce two identical halves.",
+   "evidence": [
+    {
+     "claim": "T05 shows 1,468 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T05' AND week_start='2026-09-21'",
+     "value": 1468.0,
+     "verified": true
+    },
+    {
+     "claim": "The second T05 file contains 734 orders, the same as the first.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE load_file='T05_20260921_2'",
+     "value": 734.0,
+     "verified": true
+    },
+    {
+     "claim": "0 orders are left unmatched when the two files are compared by provider, test, order date and reported date.",
+     "sql": "WITH k AS (SELECT provider_id,test_type,order_date,reported_date,SUM(load_file='T05_20260921_1') a,SUM(load_file='T05_20260921_2') b FROM orders WHERE week_start='2026-09-21' AND territory_id='T05' GROUP BY 1,2,3,4) SELECT SUM(ABS(a-b)) FROM k",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "T05 averaged 653.375 orders a week over the previous eight weeks.",
+     "sql": "SELECT COUNT(*)/8.0 FROM orders WHERE territory_id='T05' AND week_start>='2026-07-27' AND week_start<'2026-09-21'",
+     "value": 653.375,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A real surge in ordering, or a second file of additional orders. Ruled out because the second file matches the first with nothing left over.",
+   "next_check": "Remove file T05_20260921_2, re-run the T05 totals, and ask the feed owner why the file was resent with new source numbers."
+  },
+  {
+   "title": "T03 is missing all Thursday and Friday orders",
+   "level": "territory",
+   "territory_ids": [
+    "T03"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "ALL"
+   ],
+   "direction": "down",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F02"
+   ],
+   "what_changed": "T03 shows 315 orders against an average of about 519 over the previous eight weeks. Monday to Wednesday is normal at 315 against an average of about 323. Thursday and Friday have no orders at all, where about 196 would be usual.",
+   "why_this_label": "A real slowdown would thin out orders across the week. Here three days are normal and two are completely empty for every provider, which fits a file that was cut short. The load log also noted a smaller file than expected.",
+   "evidence": [
+    {
+     "claim": "T03 has 0 orders reported on Thursday 24 September or later.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T03' AND reported_date>='2026-09-24'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "T03 has 315 orders reported Monday to Wednesday.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T03' AND week_start='2026-09-21' AND reported_date<='2026-09-23'",
+     "value": 315.0,
+     "verified": true
+    },
+    {
+     "claim": "T03 averaged 322.75 orders for Monday to Wednesday over the previous eight weeks.",
+     "sql": "SELECT COUNT(*)/8.0 FROM orders WHERE territory_id='T03' AND week_start>='2026-07-27' AND week_start<'2026-09-21' AND strftime('%w',reported_date) IN ('1','2','3')",
+     "value": 322.75,
+     "verified": true
+    },
+    {
+     "claim": "T03 averaged 196.125 orders for Thursday and Friday over the previous eight weeks.",
+     "sql": "SELECT COUNT(*)/8.0 FROM orders WHERE territory_id='T03' AND week_start>='2026-07-27' AND week_start<'2026-09-21' AND strftime('%w',reported_date) IN ('4','5')",
+     "value": 196.125,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A territory-wide closure on Thursday and Friday. Very unlikely: every provider would have had to stop at once, and other territories have orders on both days.",
+   "next_check": "Ask for the full T03 file to be resent and confirm it includes 24 and 25 September. Watch for the missing orders arriving late in next week's file."
+  },
+  {
+   "title": "New T07 mammography practice is adding about 50 to 60 orders a week",
+   "level": "provider",
+   "territory_ids": [
+    "T07"
+   ],
+   "provider_ids": [
+    "PRV-0404"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "high",
+   "flag_ids": [
+    "F07",
+    "F05"
+   ],
+   "what_changed": "PRV-0404 placed its first orders in the week of 14 September: 49 that week and 59 in the review week, all mammograms. T07 reached 674 orders against 585 expected. Without the new practice it would be 615, about 5% above expected, so the new practice accounts for most of the territory's rise.",
+   "why_this_label": "The orders are spread across all weekdays in both weeks, and the provider record was created on 11 September, just before the first order. It is the only provider at its site, and no provider of similar size went silent when it started, so this does not look like an existing practice under a new number. A field note also records the onboarding.",
+   "evidence": [
+    {
+     "claim": "PRV-0404 placed 59 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0404' AND week_start='2026-09-21'",
+     "value": 59.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0404 had 0 orders before the week of 14 September.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0404' AND week_start<'2026-09-14'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "The rest of T07 placed 615 orders in the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T07' AND provider_id<>'PRV-0404' AND week_start='2026-09-21'",
+     "value": 615.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "An existing practice re-registered under a new number. No provider of similar size stopped ordering at the same time, in T07 or elsewhere.",
+   "next_check": "Confirm with the T07 rep that this is a new account, and set a volume expectation after four to six weeks."
+  },
+  {
+   "title": "PRV-0022 in T08 is moving from FOBT to FIT stool tests",
+   "level": "provider",
+   "territory_ids": [
+    "T08"
+   ],
+   "provider_ids": [
+    "PRV-0022"
+   ],
+   "test_types": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "mixed",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F10"
+   ],
+   "what_changed": "Over the last two weeks PRV-0022 ordered 13 FIT and 5 FOBT tests. Before that it had never ordered FIT, with 967 FOBT orders on record. The total of 18 stool tests in two weeks is in line with its usual level.",
+   "why_this_label": "The practice kept ordering stool tests at about the same rate but chose a different type. No other provider with enough stool tests to judge shows a similar switch, which argues against a coding change in the feed. A field note says the practice moved its protocol to FIT.",
+   "evidence": [
+    {
+     "claim": "PRV-0022 ordered 13 FIT tests in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0022' AND test_type='FIT' AND week_start>='2026-09-14'",
+     "value": 13.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0022 ordered 0 FIT tests before the week of 14 September.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0022' AND test_type='FIT' AND week_start<'2026-09-14'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0022 still ordered 5 FOBT tests in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0022' AND test_type='FOBT' AND week_start>='2026-09-14'",
+     "value": 5.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "The practice's tests could have been recoded without any change in what was ordered. The numbers are small, and FOBT orders continue, with an even split of 3 and 3 in the review week.",
+   "next_check": "Ask the practice whether the switch to FIT is complete, and check that FOBT orders fade out over the next month."
+  }
+ ],
+ "flags": [
+  {
+   "level": "territory",
+   "territory": "T05",
+   "provider": null,
+   "test": "ALL",
+   "z": 13.4,
+   "observed": 1468,
+   "expected": 736.4,
+   "pct": 99.4,
+   "pattern": "step",
+   "also": [
+    "COLO",
+    "FOBT",
+    "MAMMO"
+   ],
+   "flag_id": "F01",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T03",
+   "provider": null,
+   "test": "ALL",
+   "z": -7.4,
+   "observed": 315,
+   "expected": 565.6,
+   "pct": -44.3,
+   "pattern": "step",
+   "also": [
+    "COLO",
+    "FIT",
+    "MAMMO"
+   ],
+   "flag_id": "F02",
+   "direction": "down",
+   "window": "this week",
+   "status": "new",
+   "check": "empty_weekdays: Thu, Fri"
+  },
+  {
+   "level": "territory",
+   "territory": "T01",
+   "provider": null,
+   "test": "ALL",
+   "z": -5.8,
+   "observed": 447,
+   "expected": 584.5,
+   "pct": -23.5,
+   "pattern": "step",
+   "also": [
+    "MAMMO"
+   ],
+   "flag_id": "F03",
+   "direction": "down",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T06",
+   "provider": null,
+   "test": "FOBT",
+   "z": -3.5,
+   "observed": 44,
+   "expected": 68.2,
+   "pct": -35.5,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F04",
+   "direction": "down",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T07",
+   "provider": null,
+   "test": "ALL",
+   "z": 3.1,
+   "observed": 674,
+   "expected": 585.1,
+   "pct": 15.2,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F05",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0362",
+   "test": "ALL",
+   "z": -10.0,
+   "observed": 0,
+   "expected": 81.7,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F06",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T07",
+   "provider": "PRV-0404",
+   "test": "ALL",
+   "z": 9.9,
+   "observed": 108,
+   "expected": 0.0,
+   "pct": null,
+   "pattern": "new",
+   "also": [],
+   "flag_id": "F07",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0368",
+   "test": "ALL",
+   "z": -9.7,
+   "observed": 0,
+   "expected": 75.1,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F08",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0349",
+   "test": "ALL",
+   "z": -9.4,
+   "observed": 0,
+   "expected": 68.7,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F09",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0022",
+   "test": "FOBT/FIT",
+   "z": 7.9,
+   "observed": 13,
+   "expected": 0.0,
+   "pct": null,
+   "pattern": "mix",
+   "also": [
+    "FOBT 17->5",
+    "FIT 0->13"
+   ],
+   "flag_id": "F10",
+   "direction": "mixed",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0402",
+   "test": "ALL",
+   "z": 6.5,
+   "observed": 70,
+   "expected": 22.6,
+   "pct": 209.2,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F11",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  }
+ ],
+ "dismissed": [
+  {
+   "flag_id": "F03",
+   "reason": "The expected figure still includes two providers already reported as gone (PRV-0362 and PRV-0349, about 75 orders a week). Most of the remaining gap is three mammography providers with a very quiet week: PRV-0338, PRV-0183 and PRV-0192 placed 3 orders together against about 71 usually. All three ordered normally the week before and have had similar one-week dips. The T01 file has orders on all five days. PRV-0064, at the same site as PRV-0338, rose from 23 to 45, which could be a colleague covering but replaces only part of the drop. Recheck next week if PRV-0338 stays low."
+  },
+  {
+   "flag_id": "F04",
+   "reason": "T06 FOBT orders were 44 against about 68 expected, but this count often swings: it was 37 in the week of 20 July, 47 on 7 September and 41 on 6 April, and it recovered each time. One regular FOBT provider, PRV-0252, had no orders this week after ordering the week before. T06 total volume was normal at 631 and FIT did not rise, so there is no sign of a switch between tests."
+  }
+ ],
+ "open_problems": [],
+ "run": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "turns": 37,
+  "seconds": 109,
+  "tools": [
+   "mcp__screening__get_schema",
+   "mcp__screening__run_sql",
+   "mcp__screening__scan_week",
+   "mcp__screening__submit_findings"
+  ],
+  "seed": 101
+ }
+}

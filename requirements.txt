@@ -1,0 +1,9 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+requests>=2.31
+PyYAML>=6.0
+mcp>=2,<3
+streamlit>=1.40
+plotly>=5.20
+pytest>=8.0

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Rebuilt locally
+data/
+# Agent transcripts hold local paths and account details
+transcript.jsonl
+# Secrets
+.env*
+*.pem
+*.key
+.streamlit/secrets.toml
+# Development-only run, not part of the results
+reports/s1/

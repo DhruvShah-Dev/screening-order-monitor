@@ -1,0 +1,566 @@
+{
+ "review_week": "2026-12-14",
+ "summary": "Do not use the T05 total of 581: one provider's file was loaded twice, and the correct figure is 547. The previous T05 week is also overstated, by 23. PRV-0271 really had 34 orders, not 68.\n\nT04 fell to 461 orders from a usual 679, across most providers. The scan missed this. Treat it as provisional until the feed owner confirms the file was complete.\n\nT06 stool tests are running at about 129 a week against 82 before, following an awareness campaign. Total T06 volume is roughly flat, not up 20%.\n\nTwo smaller changes: PRV-0237 (T06) moved most stool tests from FOBT to FIT, and PRV-0246 (T01) has been silent for two weeks.",
+ "findings": [
+  {
+   "title": "T05: one provider's orders were loaded twice (PRV-0271)",
+   "level": "provider",
+   "territory_ids": [
+    "T05"
+   ],
+   "provider_ids": [
+    "PRV-0271"
+   ],
+   "test_types": [
+    "MAMMO"
+   ],
+   "direction": "up",
+   "label": "data_problem",
+   "confidence": "high",
+   "flag_ids": [
+    "F16"
+   ],
+   "what_changed": "PRV-0271 shows 68 mammography orders this week, but only 34 are real. Every order appears twice. The true T05 total is 547, not 581.",
+   "why_this_label": "A second T05 file arrived on the morning of 19 December with 34 rows. All 34 repeat orders already in the first file, with the same order number, test and dates. The same thing happened to this provider the week before, with 23 rows.",
+   "evidence": [
+    {
+     "claim": "PRV-0271 has 68 rows loaded for the review week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0271' AND week_start='2026-12-14'",
+     "value": 68.0,
+     "verified": true
+    },
+    {
+     "claim": "Those rows contain only 34 different order numbers.",
+     "sql": "SELECT COUNT(DISTINCT source_order_no) FROM orders WHERE provider_id='PRV-0271' AND week_start='2026-12-14'",
+     "value": 34.0,
+     "verified": true
+    },
+    {
+     "claim": "All 34 rows in the second file match a first-file row on order number, provider, test and dates.",
+     "sql": "SELECT COUNT(*) FROM orders b JOIN orders a ON a.source_order_no=b.source_order_no AND a.provider_id=b.provider_id AND a.test_type=b.test_type AND a.order_date=b.order_date AND a.reported_date=b.reported_date WHERE a.load_file='T05_20261214_1' AND b.load_file='T05_20261214_2'",
+     "value": 34.0,
+     "verified": true
+    },
+    {
+     "claim": "T05 has 547 different orders this week once repeats are removed.",
+     "sql": "SELECT COUNT(DISTINCT source_order_no) FROM orders WHERE territory_id='T05' AND week_start='2026-12-14'",
+     "value": 547.0,
+     "verified": true
+    },
+    {
+     "claim": "The previous week also had 23 repeated rows in T05.",
+     "sql": "SELECT COUNT(*)-COUNT(DISTINCT source_order_no) FROM orders WHERE territory_id='T05' AND week_start='2026-12-07'",
+     "value": 23.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "A real rise in orders would carry new order numbers. None of the extra rows do, so this is ruled out.",
+   "next_check": "Remove the rows from T05_20261214_2 and T05_20261207_2, and ask the T05 feed owner why a second file is being sent."
+  },
+  {
+   "title": "T06: more stool tests (FOBT and FIT) for three weeks, other tests flat",
+   "level": "territory",
+   "territory_ids": [
+    "T06"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "up",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F01"
+   ],
+   "what_changed": "Leaving out PRV-0237, which is reported separately, T06 stool tests averaged 129.3 a week over the last three weeks, against 82.2 a week in the six weeks before Thanksgiving week. This week they were 120. Total T06 orders were 595 against a usual 584, so T06 held steady in a week when most other territories fell. It did not grow by the 20% the scan suggests.",
+   "why_this_label": "The rise is spread over 14 of 20 stool-test providers and limited to stool tests, which a loading fault would be unlikely to produce. T06 sent one file with no repeated order numbers and normal order dates. The rise follows an FOBT awareness campaign that the field team noted on 26 November.",
+   "evidence": [
+    {
+     "claim": "T06 stool tests averaged 129.3 a week over the last three weeks, excluding PRV-0237.",
+     "sql": "SELECT ROUND(COUNT(*)/3.0,1) FROM orders WHERE territory_id='T06' AND test_type IN ('FIT','FOBT') AND provider_id<>'PRV-0237' AND week_start BETWEEN '2026-11-30' AND '2026-12-14'",
+     "value": 129.3,
+     "verified": true
+    },
+    {
+     "claim": "The same measure averaged 82.2 a week in the six weeks from 12 October.",
+     "sql": "SELECT ROUND(COUNT(*)/6.0,1) FROM orders WHERE territory_id='T06' AND test_type IN ('FIT','FOBT') AND provider_id<>'PRV-0237' AND week_start BETWEEN '2026-10-12' AND '2026-11-16'",
+     "value": 82.2,
+     "verified": true
+    },
+    {
+     "claim": "This week T06 had 120 stool tests, excluding PRV-0237.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T06' AND test_type IN ('FIT','FOBT') AND provider_id<>'PRV-0237' AND week_start='2026-12-14'",
+     "value": 120.0,
+     "verified": true
+    },
+    {
+     "claim": "14 T06 providers ordered more stool tests per week than before.",
+     "sql": "SELECT SUM(post>pre) FROM (SELECT provider_id, SUM(week_start BETWEEN '2026-10-12' AND '2026-11-16')/6.0 pre, SUM(week_start BETWEEN '2026-11-30' AND '2026-12-14')/3.0 post FROM orders WHERE territory_id='T06' AND test_type IN ('FIT','FOBT') AND provider_id<>'PRV-0237' AND week_start>='2026-10-12' GROUP BY provider_id)",
+     "value": 14.0,
+     "verified": true
+    },
+    {
+     "claim": "T06 mammography and colonoscopy orders were 468 this week, no higher than before (468 to 511 in the six earlier weeks).",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T06' AND test_type IN ('COLO','MAMMO') AND week_start='2026-12-14'",
+     "value": 468.0,
+     "verified": true
+    },
+    {
+     "claim": "Total T06 orders this week were 595.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T06' AND week_start='2026-12-14'",
+     "value": 595.0,
+     "verified": true
+    },
+    {
+     "claim": "Total T06 orders averaged 583.8 a week in the six weeks from 12 October.",
+     "sql": "SELECT ROUND(COUNT(*)/6.0,1) FROM orders WHERE territory_id='T06' AND week_start BETWEEN '2026-10-12' AND '2026-11-16'",
+     "value": 583.8,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "T06 stool tests have had single high weeks before, including 127 in late April, so part of this could be chance. The campaign link rests on timing only, and FIT rose as well as the FOBT the campaign promoted.",
+   "next_check": "Ask the T06 team which practices the campaign reached, and see whether stool tests stay above about 100 a week in January."
+  },
+  {
+   "title": "T06: PRV-0237 switched most stool tests from FOBT to FIT",
+   "level": "provider",
+   "territory_ids": [
+    "T06"
+   ],
+   "provider_ids": [
+    "PRV-0237"
+   ],
+   "test_types": [
+    "FOBT",
+    "FIT"
+   ],
+   "direction": "mixed",
+   "label": "business_signal",
+   "confidence": "medium",
+   "flag_ids": [
+    "F04"
+   ],
+   "what_changed": "In the last two weeks PRV-0237 ordered 17 FIT and 5 FOBT tests. Before 7 December this provider had never ordered a FIT. The combined total of 22 is close to its usual level of about 11 a week.",
+   "why_this_label": "One test replaced the other at a single provider while the total held. Both tests still appear on the same days in the same files, and the other T06 FOBT providers did not switch, so a territory-wide coding change does not fit.",
+   "evidence": [
+    {
+     "claim": "PRV-0237 ordered 17 FIT tests in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0237' AND test_type='FIT' AND week_start IN ('2026-12-07','2026-12-14')",
+     "value": 17.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0237 ordered 5 FOBT tests in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0237' AND test_type='FOBT' AND week_start IN ('2026-12-07','2026-12-14')",
+     "value": 5.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0237 had 0 FIT orders in all earlier weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0237' AND test_type='FIT' AND week_start<'2026-12-07'",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0237 averaged 11 FOBT tests a week in the six weeks from 12 October.",
+     "sql": "SELECT ROUND(COUNT(*)/6.0,1) FROM orders WHERE provider_id='PRV-0237' AND test_type='FOBT' AND week_start BETWEEN '2026-10-12' AND '2026-11-16'",
+     "value": 11.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "The practice may have changed how it codes the same test. The order rows alone cannot rule that out.",
+   "next_check": "Ask the practice whether it changed test kits or only its order codes."
+  },
+  {
+   "title": "T01: PRV-0246 has sent no orders for two weeks",
+   "level": "provider",
+   "territory_ids": [
+    "T01"
+   ],
+   "provider_ids": [
+    "PRV-0246"
+   ],
+   "test_types": [
+    "COLO"
+   ],
+   "direction": "down",
+   "label": "business_signal",
+   "confidence": "low",
+   "flag_ids": [
+    "F15"
+   ],
+   "what_changed": "PRV-0246 had no orders in the last two weeks, against about 6 colonoscopies a week before that. It had 14 in the week of 30 November. Its records since June 2024 show single empty weeks but never two in a row.",
+   "why_this_label": "T01 files loaded normally, and the other provider at the same site kept reporting, with 36 orders this week. No colonoscopies appeared under a colleague at that site, so the orders do not look re-attributed there.",
+   "evidence": [
+    {
+     "claim": "PRV-0246 has 0 orders in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0246' AND week_start IN ('2026-12-07','2026-12-14')",
+     "value": 0.0,
+     "verified": true
+    },
+    {
+     "claim": "PRV-0246 averaged 6 orders a week over the eight weeks from 5 October.",
+     "sql": "SELECT ROUND(COUNT(*)/8.0,1) FROM orders WHERE provider_id='PRV-0246' AND week_start BETWEEN '2026-10-05' AND '2026-11-23'",
+     "value": 6.0,
+     "verified": true
+    },
+    {
+     "claim": "The site colleague PRV-0167 had 36 orders this week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE provider_id='PRV-0167' AND week_start='2026-12-14'",
+     "value": 36.0,
+     "verified": true
+    },
+    {
+     "claim": "No colonoscopies (0) were recorded for anyone at site T01-S12 in the last two weeks.",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN providers p USING(provider_id) WHERE p.site_id='T01-S12' AND o.test_type='COLO' AND o.week_start IN ('2026-12-07','2026-12-14')",
+     "value": 0.0,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "This may be a longer holiday or leave. Two weeks at a small provider is thin evidence. A provider ID change is also possible.",
+   "next_check": "Call the practice to ask whether the provider is away, has left or is using another lab. Check again after the first full week of January."
+  },
+  {
+   "title": "T04: broad drop this week that the scan did not flag",
+   "level": "territory",
+   "territory_ids": [
+    "T04"
+   ],
+   "provider_ids": [],
+   "test_types": [
+    "COLO",
+    "FIT",
+    "FOBT",
+    "MAMMO"
+   ],
+   "direction": "down",
+   "label": "business_signal",
+   "confidence": "low",
+   "flag_ids": [],
+   "what_changed": "T04 had 461 orders, against 647 last week and a usual 679. All four test types fell, and 42 providers were below their usual level. Two providers, PRV-0016 and PRV-0341, almost stopped, but T04 is still well down without them (457 against 618.5).",
+   "why_this_label": "The T04 file arrived on time, its row count matches the log, and orders are present on every weekday. Nothing in the data shows a loading fault, so a real drop is the better reading for now. One week is not enough to be sure.",
+   "evidence": [
+    {
+     "claim": "T04 had 461 orders this week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-12-14'",
+     "value": 461.0,
+     "verified": true
+    },
+    {
+     "claim": "T04 had 647 orders the week before.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-12-07'",
+     "value": 647.0,
+     "verified": true
+    },
+    {
+     "claim": "T04 averaged 678.7 orders a week in the six weeks from 12 October.",
+     "sql": "SELECT ROUND(COUNT(*)/6.0,1) FROM orders WHERE territory_id='T04' AND week_start BETWEEN '2026-10-12' AND '2026-11-16'",
+     "value": 678.7,
+     "verified": true
+    },
+    {
+     "claim": "42 T04 providers were below their usual weekly level.",
+     "sql": "SELECT SUM(w0<b) FROM (SELECT provider_id, SUM(week_start BETWEEN '2026-10-12' AND '2026-11-16')/6.0 b, SUM(week_start='2026-12-14') w0 FROM orders WHERE territory_id='T04' AND week_start>='2026-10-12' GROUP BY provider_id)",
+     "value": 42.0,
+     "verified": true
+    },
+    {
+     "claim": "Without PRV-0016 and PRV-0341, T04 had 457 orders this week.",
+     "sql": "SELECT COUNT(*) FROM orders WHERE territory_id='T04' AND week_start='2026-12-14' AND provider_id NOT IN ('PRV-0016','PRV-0341')",
+     "value": 457.0,
+     "verified": true
+    },
+    {
+     "claim": "Without those two providers, T04 averaged 618.5 orders a week in the six weeks from 12 October.",
+     "sql": "SELECT ROUND(COUNT(*)/6.0,1) FROM orders WHERE territory_id='T04' AND week_start BETWEEN '2026-10-12' AND '2026-11-16' AND provider_id NOT IN ('PRV-0016','PRV-0341')",
+     "value": 618.5,
+     "verified": true
+    }
+   ],
+   "alternative_explanation": "The feed may have sent an incomplete file, which a matching row count would not reveal. Early holiday slowdown and ordinary variation may also explain part of it, as most territories were lower this week.",
+   "next_check": "Ask the T04 feed owner to confirm the source system's order count for 14 to 18 December, and watch for late orders in the next file."
+  }
+ ],
+ "flags": [
+  {
+   "level": "territory",
+   "territory": "T06",
+   "provider": null,
+   "test": "ALL",
+   "z": 3.7,
+   "observed": 595,
+   "expected": 496.5,
+   "pct": 19.8,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F01",
+   "direction": "up",
+   "window": "this week",
+   "status": "new"
+  },
+  {
+   "level": "territory",
+   "territory": "T07",
+   "provider": null,
+   "test": "ALL",
+   "z": 3.6,
+   "observed": 649,
+   "expected": 455.5,
+   "pct": 42.5,
+   "pattern": "drift",
+   "also": [],
+   "flag_id": "F02",
+   "direction": "up",
+   "window": "this week",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0408",
+   "test": "ALL",
+   "z": 9.8,
+   "observed": 69,
+   "expected": 11.7,
+   "pct": 490.1,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F03",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T06",
+   "provider": "PRV-0237",
+   "test": "FOBT/FIT",
+   "z": 9.5,
+   "observed": 17,
+   "expected": 0.0,
+   "pct": null,
+   "pattern": "mix",
+   "also": [
+    "FOBT 20->5",
+    "FIT 0->17"
+   ],
+   "flag_id": "F04",
+   "direction": "mixed",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "level": "provider",
+   "territory": "T07",
+   "provider": "PRV-0153",
+   "test": "ALL",
+   "z": 7.7,
+   "observed": 356,
+   "expected": 141.3,
+   "pct": 151.9,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F05",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T02",
+   "provider": "PRV-0299",
+   "test": "ALL",
+   "z": -7.5,
+   "observed": 6,
+   "expected": 65.4,
+   "pct": -90.8,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F06",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0354",
+   "test": "FOBT/FIT",
+   "z": 6.7,
+   "observed": 14,
+   "expected": 1.8,
+   "pct": null,
+   "pattern": "mix",
+   "also": [
+    "FOBT 2->14",
+    "FIT 24->5"
+   ],
+   "flag_id": "F07",
+   "direction": "mixed",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T08",
+   "provider": "PRV-0030",
+   "test": "ALL",
+   "z": -5.5,
+   "observed": 14,
+   "expected": 59.1,
+   "pct": -76.3,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F08",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0037",
+   "test": "ALL",
+   "z": -5.2,
+   "observed": 19,
+   "expected": 67.0,
+   "pct": -71.6,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F09",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0349",
+   "test": "ALL",
+   "z": -5.1,
+   "observed": 0,
+   "expected": 17.4,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F10",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0368",
+   "test": "ALL",
+   "z": -5.0,
+   "observed": 0,
+   "expected": 17.2,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F11",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T07",
+   "provider": "PRV-0404",
+   "test": "ALL",
+   "z": 4.9,
+   "observed": 93,
+   "expected": 42.9,
+   "pct": 116.6,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F12",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0406",
+   "test": "ALL",
+   "z": 4.8,
+   "observed": 43,
+   "expected": 15.8,
+   "pct": 172.4,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F13",
+   "direction": "up",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0362",
+   "test": "ALL",
+   "z": -4.6,
+   "observed": 0,
+   "expected": 14.6,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F14",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "ongoing"
+  },
+  {
+   "level": "provider",
+   "territory": "T01",
+   "provider": "PRV-0246",
+   "test": "ALL",
+   "z": -4.5,
+   "observed": 0,
+   "expected": 13.6,
+   "pct": -100.0,
+   "pattern": "step",
+   "also": [],
+   "flag_id": "F15",
+   "direction": "down",
+   "window": "last 2 weeks",
+   "status": "new"
+  },
+  {
+   "test": "ALL",
+   "status": "new",
+   "also": [],
+   "window": "this week",
+   "level": "provider",
+   "territory": "T05",
+   "provider": "PRV-0271",
+   "direction": "up",
+   "pattern": "repeated_source_numbers",
+   "observed": 34,
+   "expected": 0,
+   "z": null,
+   "pct": null,
+   "check": "repeated_source_numbers: 34 rows",
+   "flag_id": "F16"
+  }
+ ],
+ "dismissed": [],
+ "open_problems": [],
+ "run": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "turns": 40,
+  "seconds": 116,
+  "tools": [
+   "mcp__screening__get_schema",
+   "mcp__screening__run_sql",
+   "mcp__screening__scan_week",
+   "mcp__screening__submit_findings"
+  ],
+  "seed": 101
+ }
+}
