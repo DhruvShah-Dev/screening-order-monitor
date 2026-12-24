@@ -96,6 +96,6 @@ python -m pytest -q
 
 ## More
 
-[What I learned](LEARNING.md) · [Security](SECURITY.md) · [Disclaimer and terms](DISCLAIMER.md) · [MIT License](LICENSE)
+[Security](SECURITY.md) · [Disclaimer and terms](DISCLAIMER.md) · [MIT License](LICENSE)
 
 Data: CMS and CDC. Independent project, not affiliated with or endorsed by Anthropic, CMS or CDC.
