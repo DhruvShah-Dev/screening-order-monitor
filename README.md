@@ -57,7 +57,7 @@ flowchart LR
 
 1. `detect.py` removes season and holiday effects, then flags unusual providers and territories and two integrity problems.
 2. Claude gets four tools: read the schema, read the flags, run read-only SQL, submit findings. It has no file, shell or web access, and each week's database holds only what was known by then. The answer key is in `truth/`, outside its reach.
-3. Submissions are rejected until every new flag is handled and every evidence number matches its query (after three rejections, a mismatch is saved but marked).
+3. Submissions are rejected until every new flag is handled and every evidence number matches a query that reads the data (after three rejections, a mismatch is saved but marked). Once accepted, a review cannot be resubmitted.
 4. `report.py` writes the draft. `app.py` lets a reviewer approve, edit or reject. The draft is not sent to anyone, but the agent's query results do go to Claude.
 
 ![Review screen showing a file that was loaded twice, with chart, reasoning and approve, edit or reject controls](docs/images/review-screen.png)
@@ -84,6 +84,37 @@ python -m pytest -q
 
 **Cost:** no API bill. The agent uses the Claude Code sign-in from your existing plan, removes any API key from its environment, and stops if one is used. Runs count toward your plan's usage limits; turn off "extra usage" in your Claude settings to rule out charges.
 
+## Use the MCP server on its own
+
+Any MCP client that can start a local server can use the four tools. Build a database first (`fetch_real`, then `db`, above).
+
+| Tool | What it does |
+|---|---|
+| `get_schema` | Lists the tables, columns and what they mean |
+| `scan_week` | Returns the detector's flags for the review week |
+| `run_sql` | Runs one read-only `SELECT`, at most 200 rows |
+| `submit_findings` | Checks the review and saves it once |
+
+`SM_DB` is the weekly database to read. `SM_OUT` is the JSON file to write; its folder must exist. If the file already exists, submissions are refused, so choose a new name for each review.
+
+```json
+{
+  "mcpServers": {
+    "screening": {
+      "command": "C:\\path\\to\\screening-order-monitor\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "screening_monitor.mcp_server"],
+      "env": {
+        "PYTHONPATH": "C:\\path\\to\\screening-order-monitor\\src",
+        "SM_DB": "C:\\path\\to\\screening-order-monitor\\data\\screening_s101_2026-06-08.db",
+        "SM_OUT": "C:\\path\\to\\screening-order-monitor\\data\\my-review.json"
+      }
+    }
+  }
+}
+```
+
+The restrictions on files, shell and web come from `agent.py`, not from this server. Your own client keeps whatever other tools it has.
+
 ## Limits
 
 - The same author designed the anomalies, the detector and the prompt. Real problems will be messier, so expect lower scores on real data.
@@ -93,6 +124,7 @@ python -m pytest -q
 - Findings about something planted in an earlier week count neither for nor against. There were 9, all consistent with the answer key.
 - Before using real orders, check that your privacy rules allow the data to be sent to Claude.
 - The query size limits were tightened after scoring. The scored runs stayed well inside the new output limit.
+- The evidence check and submission rules were also tightened after scoring. The agent was not re-run, so the results above come from the earlier version.
 
 ## More
 
